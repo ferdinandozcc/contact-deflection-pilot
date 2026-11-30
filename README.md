@@ -1,5 +1,11 @@
 # Contact-deflection pilot (public-information exercise)
 
+<a href="ONE_PAGER.md"><img src="docs/hero.png" alt="Contact deflection pilot: 5% to 50% resolved on unseen tickets, zero unsafe answers" width="100%"></a>
+
+**[▶ Read the one-pager](ONE_PAGER.md)** (two minutes, no code)
+
+**In 30 seconds.** Can an AI agent resolve customer contacts without creating risk? On 20 tickets it had never seen, it resolved 50% correctly where keyword rules managed 5%, with no unsafe answers. The model only reads the message; plain code decides anything involving money, and an evaluation blocks every change that makes things worse.
+
 A small working pilot of an AI support agent for a local-deals marketplace. It answers what it can and hands the rest to a person. An eval measures both, and that eval gates every change in CI.
 
 **Honest scope.** Policies come from Groupon's public UK/EMEA help centre and terms, checked 25 Nov 2026. Tickets are synthetic: I wrote them from common public complaint themes, and the order records are invented. The labels are my judgement. This is not Groupon's data, contact mix or internal policy, and it isn't affiliated with Groupon.
