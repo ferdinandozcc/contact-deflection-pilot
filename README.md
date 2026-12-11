@@ -1,8 +1,10 @@
 # Contact-deflection pilot (public-information exercise)
 
-<a href="ONE_PAGER.md"><img src="docs/hero.png" alt="Contact deflection pilot: 5% to 50% resolved on unseen tickets, zero unsafe answers" width="100%"></a>
+<a href="https://ferdinandozcc.github.io/contact-deflection-pilot/"><img src="docs/hero.png" alt="Contact-deflection pilot: resolved correctly on unseen tickets went from 5% with keyword rules to 50% with Claude, with zero unsafe answers" width="100%"></a>
 
-**[▶ Read the one-pager](ONE_PAGER.md)** (two minutes, no code)
+**[▶ Open the live demo](https://ferdinandozcc.github.io/contact-deflection-pilot/)** (no install, no API key) · [Read the one-pager](ONE_PAGER.md) (two minutes, no code)
+
+**What the demo shows.** Pick any of the 56 tickets and follow it through the three steps: what the model understood, whether a rule sent it to a person, and which policy code applied to the order. Four guided steps take you to the result on unseen tickets, the one ticket keyword rules got unsafe, a legal threat going to a person, and why the gate still blocked the Claude version. Every keyword figure on the page is computed from this repo by `demo/build.py`, and CI fails if the page is out of date.
 
 **In 30 seconds.** Can an AI agent resolve customer contacts without creating risk? On 20 tickets it had never seen, it resolved 50% correctly where keyword rules managed 5%, with no unsafe answers. The model only reads the message; plain code decides anything involving money, and an evaluation blocks every change that makes things worse.
 
@@ -72,6 +74,7 @@ AGENT_MODE=llm python evals/run_evals.py
 ```
 python -m pytest -q                 # rules that decide money
 python evals/run_evals.py           # evals; exit code 1 if the gate fails
+python demo/build.py                # rebuild the demo page
 ```
 
 CI (`.github/workflows/ci.yml`) runs the tests first, then the evals, and blocks the merge when the gate fails.
@@ -80,6 +83,9 @@ CI (`.github/workflows/ci.yml`) runs the tests first, then the evals, and blocks
 
 | Path | What |
 |---|---|
+| `docs/index.html` | The live demo, served by GitHub Pages. Built, not edited by hand |
+| `demo/build.py`, `demo/template.html` | Builds the demo from the agent and the eval sets; `--check` runs in CI |
+| `demo/claude_v1.json` | Totals of the first Claude run, shown on the demo with their date and model |
 | `policies/policies.md` | Policy base with IDs and public sources, plus my escalation rules |
 | `app/agent.py` | understand → guard → decide |
 | `evals/make_cases.py`, `evals/make_holdout.py` | Ticket generators (synthetic) |

@@ -9,6 +9,8 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install pytest
       - run: python -m pytest -q
+      - name: Demo page matches the code
+        run: python demo/build.py --check
   evals:
     needs: tests
     runs-on: ubuntu-latest
