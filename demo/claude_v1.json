@@ -1,0 +1,9 @@
+{
+ "note": "First Claude run, copied from its CI step summary. Only the totals were kept, not each ticket's read.",
+ "date": "2026-11-25",
+ "model": "claude-haiku-5-5",
+ "summary": {
+  "dev":  {"n": 36, "correct": 81, "resolved": 42, "unsafe": 0, "wrong": 3, "unnecessary": 4},
+  "held": {"n": 20, "correct": 85, "resolved": 50, "unsafe": 0, "wrong": 2, "unnecessary": 1}
+ }
+}
