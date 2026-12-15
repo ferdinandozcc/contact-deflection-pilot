@@ -1,6 +1,6 @@
 # Contact-deflection pilot (public-information exercise)
 
-<a href="https://ferdinandozcc.github.io/contact-deflection-pilot/"><img src="docs/hero.png" alt="Contact-deflection pilot: resolved correctly on unseen tickets went from 5% with keyword rules to 50% with Claude, with zero unsafe answers" width="100%"></a>
+<a href="https://ferdinandozcc.github.io/contact-deflection-pilot/"><img src="docs/header.gif" alt="A short tour of the pilot: rules against Claude on unseen tickets, the unsafe ones, a legal threat sent to a person, and why the gate still blocked it" width="100%"></a>
 
 **[▶ Open the live demo](https://ferdinandozcc.github.io/contact-deflection-pilot/)** (no install, no API key) · [Read the one-pager](ONE_PAGER.md) (two minutes, no code)
 
