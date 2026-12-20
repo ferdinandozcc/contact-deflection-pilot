@@ -32,6 +32,7 @@ an issue labelled `heartbeat-drill` and starts the shadow run. Close the issue o
 | Date | What happened | What I learned | What changed |
 |---|---|---|---|
 | 20 Dec 2026 | The alarm opened its issue and started a run within two minutes, and the run reached the ledger. But it ran the 18 Dec sample day, not the missing day | On GitHub an empty `workflow_dispatch` input takes its default. The restart sent an empty day, so it got the sample | The heartbeat passes the missing day explicitly (`shadow/heartbeat.py::restart_inputs`), with a test |
+| 20 Dec 2026, second drill | No alarm. The heartbeat saw two runs started that morning and took today as done, though both had processed 18 Dec | A run's start time is not the day it covers. A backfill of an old day would have hidden a missed day the same way | The heartbeat checks the day each run processed (`shadow/heartbeat.py::check`), with a test |
 
 ## Rules that don't change under pressure
 
