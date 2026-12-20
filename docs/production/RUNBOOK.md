@@ -24,6 +24,15 @@ Authorization: Bearer <fine-grained token with Contents read and write only; rep
 
 and a second call at `day_starts` with `{"event_type": "heartbeat"}`.
 
+## Drills
+
+Run the alarm by hand before a client depends on it: Actions, Heartbeat, Run workflow, with `drill` ticked. It opens
+an issue labelled `heartbeat-drill` and starts the shadow run. Close the issue once that run shows in the ledger.
+
+| Date | What happened | What I learned | What changed |
+|---|---|---|---|
+| 20 Dec 2026 | The alarm opened its issue and started a run within two minutes, and the run reached the ledger. But it ran the 18 Dec sample day, not the missing day | On GitHub an empty `workflow_dispatch` input takes its default. The restart sent an empty day, so it got the sample | The heartbeat passes the missing day explicitly (`shadow/heartbeat.py::restart_inputs`), with a test |
+
 ## Rules that don't change under pressure
 
 - Nothing is sent to a customer in shadow mode. A change that could send is a stop.

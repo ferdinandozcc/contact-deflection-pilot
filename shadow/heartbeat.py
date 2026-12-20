@@ -29,6 +29,15 @@ def check(rows: list[dict], client: Client, now: datetime, drill: bool = False) 
     return {"state": "missing", "deadline": client.day_starts, "date": today.isoformat(), "drill": drill}
 
 
+def restart_inputs(res: dict, client_file: str) -> dict:
+    """Inputs for the shadow run the heartbeat starts: the client and the missing day, always explicit.
+
+    An empty day is not "today" on GitHub: a workflow_dispatch input left empty takes its default, which is the sample
+    day. The first drill (20 Dec 2026) restarted the 18 Dec sample instead of the missing day, so the day is passed.
+    """
+    return {"client": client_file, "day": res["date"]}
+
+
 def _gh(method: str, url: str, body: dict | None = None):   # pragma: no cover - network
     req = urllib.request.Request(f"https://api.github.com{url}", method=method,
                                  data=json.dumps(body).encode() if body is not None else None,
@@ -51,7 +60,7 @@ def raise_alarm(res: dict, client: Client, client_file: str, repo: str) -> None:
     else:
         _gh("POST", f"/repos/{repo}/issues", {"title": title, "body": body, "labels": [label]})
     _gh("POST", f"/repos/{repo}/actions/workflows/shadow-run.yml/dispatches",
-        {"ref": "main", "inputs": {"client": client_file, "day": ""}})
+        {"ref": "main", "inputs": restart_inputs(res, client_file)})
 
 
 def main(argv: list[str] | None = None) -> int:

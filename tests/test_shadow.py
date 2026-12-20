@@ -84,6 +84,11 @@ def test_heartbeat_waits_for_the_deadline_skips_weekends_and_drills_on_demand():
     assert heartbeat.check(rows, c, datetime(2027, 1, 11, 9, 0, tzinfo=UTC))["state"] == "ok"
 
 
+def test_the_heartbeat_restarts_the_missing_day_not_the_sample_day():
+    res = heartbeat.check([], example(), datetime(2027, 1, 11, 9, 0, tzinfo=UTC))
+    assert heartbeat.restart_inputs(res, "example") == {"client": "example", "day": "2027-01-11"}
+
+
 def test_spanish_ids_postcodes_and_local_phones_are_redacted_but_dates_and_order_numbers_are_not():
     text, _ = redact.redact("DNI 12345678Z, NIE X1234567L, CP 28001, call 07700 900123 or 612 34 56 78. "
                             "Order 123456 placed 2026-12-18.")
