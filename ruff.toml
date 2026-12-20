@@ -1,0 +1,4 @@
+# Lint scope for now: syntax errors and pyflakes (unused or undefined names). It passes on the code as it is.
+# Wider rule sets come in their own pull request, so a lint change never hides a change to the agent.
+[lint]
+select = ["E9", "F"]
