@@ -18,7 +18,7 @@ GitHub's scheduler can start a job hours late. For a client, an external schedul
 
 ```
 POST https://api.github.com/repos/<owner>/<repo>/dispatches
-Authorization: Bearer <fine-grained token with Actions permission only>
+Authorization: Bearer <fine-grained token with Contents read and write only; repository_dispatch requires it>
 {"event_type": "shadow-run"}
 ```
 

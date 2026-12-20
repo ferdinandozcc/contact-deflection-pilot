@@ -23,7 +23,8 @@ def check(rows: list[dict], client: Client, now: datetime, drill: bool = False) 
     today = local.date()
     if any(r["status"] in ("success", "empty", "stop") and ts(r["started"]).astimezone(client.tz).date() == today for r in rows):
         return {"state": "ok"}
-    if local.strftime("%H:%M") < client.day_starts and not drill:
+    hh, mm = (int(x) for x in client.day_starts.split(":"))
+    if (local.hour, local.minute) < (hh, mm) and not drill:
         return {"state": "not_due", "deadline": client.day_starts}
     return {"state": "missing", "deadline": client.day_starts, "date": today.isoformat(), "drill": drill}
 
