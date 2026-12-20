@@ -1,0 +1,72 @@
+"""Has today's shadow run happened by the time the support day starts? If not, one issue and a restart.
+
+    python -m shadow.heartbeat --file ledger/runs.jsonl --client example
+    python -m shadow.heartbeat ... --drill     # any day, any time: test the alarm end to end, marked as a drill
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import urllib.request
+from datetime import UTC, datetime
+from pathlib import Path
+
+from .client import Client, load
+from .ledger import read, ts
+
+
+def check(rows: list[dict], client: Client, now: datetime, drill: bool = False) -> dict:
+    local = now.astimezone(client.tz)
+    if local.weekday() >= 5 and not drill:
+        return {"state": "weekend"}
+    today = local.date()
+    if any(r["status"] in ("success", "empty", "stop") and ts(r["started"]).astimezone(client.tz).date() == today for r in rows):
+        return {"state": "ok"}
+    if local.strftime("%H:%M") < client.day_starts and not drill:
+        return {"state": "not_due", "deadline": client.day_starts}
+    return {"state": "missing", "deadline": client.day_starts, "date": today.isoformat(), "drill": drill}
+
+
+def _gh(method: str, url: str, body: dict | None = None):   # pragma: no cover - network
+    req = urllib.request.Request(f"https://api.github.com{url}", method=method,
+                                 data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+                                          "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        raw = r.read()
+        return json.loads(raw) if raw else None
+
+
+def raise_alarm(res: dict, client: Client, client_file: str, repo: str) -> None:   # pragma: no cover - network
+    label = "heartbeat-drill" if res["drill"] else "heartbeat"
+    title = ("Drill: " if res["drill"] else "") + f"shadow run had not run by {res['deadline']} on {res['date']}"
+    body = (f"The daily shadow run for {client.name} had not happened by {res['deadline']} {client.timezone}. "
+            f"The heartbeat has started it.{' This is a drill: close it once the run shows in the ledger.' if res['drill'] else ''}"
+            f"\n\nFor: {client.reviewer_role}")
+    found = [i for i in _gh("GET", f"/repos/{repo}/issues?state=open&labels={label}&per_page=50") or [] if "pull_request" not in i]
+    if found:
+        _gh("POST", f"/repos/{repo}/issues/{found[0]['number']}/comments", {"body": title})
+    else:
+        _gh("POST", f"/repos/{repo}/issues", {"title": title, "body": body, "labels": [label]})
+    _gh("POST", f"/repos/{repo}/actions/workflows/shadow-run.yml/dispatches",
+        {"ref": "main", "inputs": {"client": client_file, "day": ""}})
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m shadow.heartbeat")
+    ap.add_argument("--file", type=Path, required=True)
+    ap.add_argument("--client", required=True)
+    ap.add_argument("--drill", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args(argv)
+    client = load(a.client)
+    res = check(read(a.file), client, datetime.now(UTC), a.drill)
+    print(json.dumps(res))
+    if res["state"] == "missing" and not a.dry_run and os.environ.get("GITHUB_REPOSITORY"):
+        raise_alarm(res, client, a.client, os.environ["GITHUB_REPOSITORY"])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
