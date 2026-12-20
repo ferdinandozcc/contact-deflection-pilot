@@ -84,7 +84,7 @@ CI (`.github/workflows/ci.yml`) runs the lint and the tests first, then the eval
 [CLAUDE.md](CLAUDE.md) lists the rules any coding agent follows here, each pointing at the code or test that enforces
 it, and `tests/test_house_rules.py` fails if one of those references disappears. A hook (`tools/guard.py`) stops the
 agent before it edits the eval sets or the gate, writes a line to the operations ledger by hand, or sets the variables
-that connect a client or switch to the paid model. It is a seatbelt, not a security boundary: CI and review are.
+that connect a client or switch to the paid model. It is a seatbelt, not a security boundary. CI and review are what stop a bad change.
 
 ## Shadow mode on a real inbox
 
