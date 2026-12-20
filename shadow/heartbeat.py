@@ -9,11 +9,18 @@ import argparse
 import json
 import os
 import urllib.request
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from .client import Client, load
 from .ledger import read, ts
+
+
+def _day(row: dict, client: Client) -> date:
+    """The day a run processed. A rerun of an old day today does not cover today (second drill, 20 Dec 2026)."""
+    if row.get("day"):
+        return date.fromisoformat(row["day"])
+    return ts(row["started"]).astimezone(client.tz).date()
 
 
 def check(rows: list[dict], client: Client, now: datetime, drill: bool = False) -> dict:
@@ -21,7 +28,7 @@ def check(rows: list[dict], client: Client, now: datetime, drill: bool = False) 
     if local.weekday() >= 5 and not drill:
         return {"state": "weekend"}
     today = local.date()
-    if any(r["status"] in ("success", "empty", "stop") and ts(r["started"]).astimezone(client.tz).date() == today for r in rows):
+    if any(r["status"] in ("success", "empty", "stop") and _day(r, client) == today for r in rows):
         return {"state": "ok"}
     hh, mm = (int(x) for x in client.day_starts.split(":"))
     if (local.hour, local.minute) < (hh, mm) and not drill:

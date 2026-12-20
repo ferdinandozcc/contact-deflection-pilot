@@ -89,6 +89,14 @@ def test_the_heartbeat_restarts_the_missing_day_not_the_sample_day():
     assert heartbeat.restart_inputs(res, "example") == {"client": "example", "day": "2027-01-11"}
 
 
+def test_a_rerun_of_an_old_day_does_not_cover_today():
+    c = example()
+    old = ledger.entry("stop", "2027-01-11T06:10:00Z", "workflow_dispatch", None, {"day": "2027-01-08", "status": "stop"})
+    assert heartbeat.check([old], c, datetime(2027, 1, 11, 9, 0, tzinfo=UTC))["state"] == "missing"
+    today = ledger.entry("empty", "2027-01-11T06:10:00Z", "schedule", "06:07", {"day": "2027-01-11", "status": "empty"})
+    assert heartbeat.check([old, today], c, datetime(2027, 1, 11, 9, 0, tzinfo=UTC))["state"] == "ok"
+
+
 def test_spanish_ids_postcodes_and_local_phones_are_redacted_but_dates_and_order_numbers_are_not():
     text, _ = redact.redact("DNI 12345678Z, NIE X1234567L, CP 28001, call 07700 900123 or 612 34 56 78. "
                             "Order 123456 placed 2026-12-18.")
