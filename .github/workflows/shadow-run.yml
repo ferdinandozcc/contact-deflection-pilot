@@ -1,0 +1,49 @@
+# The daily shadow run for a client: read the day's tickets, redact them, draft, send nothing, record the day.
+# Scheduled runs only happen once a client is configured (repository variable SHADOW_CLIENT). Until then, run it by
+# hand on the sample day: client "example", day "2026-12-18".
+name: Shadow run
+on:
+  schedule:
+    - cron: "7 6 * * 1-5"        # 07:07 in Madrid in winter, before day_starts in the client file
+  workflow_dispatch:
+    inputs:
+      client: { description: "Client file in clients/", default: "example" }
+      day: { description: "Day to run, YYYY-MM-DD (empty for today)", default: "2026-12-18" }
+  repository_dispatch:
+    types: [shadow-run]
+
+permissions:
+  contents: write                # only to append one line to the ops-ledger branch
+
+concurrency: { group: shadow-run, cancel-in-progress: false }
+
+jobs:
+  run:
+    if: github.event_name != 'schedule' || vars.SHADOW_CLIENT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLIENT: ${{ inputs.client || vars.SHADOW_CLIENT || 'example' }}
+      AGENT_MODE: ${{ vars.AGENT_MODE || 'keywords' }}
+      ANTHROPIC_API_KEY: ${{ vars.AGENT_MODE == 'llm' && secrets.ANTHROPIC_API_KEY || '' }}
+    steps:
+      - name: Note the start time
+        run: echo "STARTED=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Shadow run (nothing is sent)
+        run: |
+          DAY="${{ inputs.day }}"; [ -z "$DAY" ] && DAY=$(TZ=Europe/Madrid date +%F)
+          echo "SUMMARY=shadow/out/$DAY.summary.json" >> "$GITHUB_ENV"
+          python -m shadow.run --client "$CLIENT" --day "$DAY"
+      - name: Day summary
+        if: always()
+        run: |
+          { echo "## Shadow run"; echo; echo '```json'; cat "$SUMMARY" 2>/dev/null || echo "no summary"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Record the run in the operations ledger
+        if: always()
+        continue-on-error: true
+        run: tools/ledger_record.sh shadow-run "${{ job.status }}" "${{ github.event_name }}" 06:07

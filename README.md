@@ -79,6 +79,19 @@ python demo/build.py                # rebuild the demo page
 
 CI (`.github/workflows/ci.yml`) runs the tests first, then the evals, and blocks the merge when the gate fails.
 
+## Shadow mode on a real inbox
+
+The next step after the gate is not a launch. It is four weeks in shadow mode on a real support inbox: each day the
+agent drafts an answer for every ticket, nothing is sent, and each draft is judged against what the support team
+actually did. Personal data is removed before the agent reads a ticket. One unsafe draft stops the run.
+
+```
+python -m shadow.run --client example --day 2026-12-18      # the sample day: 12 tickets, it stops on one unsafe draft
+python -m shadow.ledger summary --file ledger/runs.jsonl --client example
+```
+
+Client file, daily run, operations ledger, heartbeat, onboarding and runbook: [docs/production](docs/production/README.md).
+
 ## Files
 
 | Path | What |
@@ -91,3 +104,5 @@ CI (`.github/workflows/ci.yml`) runs the tests first, then the evals, and blocks
 | `evals/make_cases.py`, `evals/make_holdout.py` | Ticket generators (synthetic) |
 | `evals/run_evals.py` | Scoring and the gate |
 | `tests/test_agent.py` | Unit tests for eligibility, escalation and validation of model output |
+| `shadow/`, `clients/`, `inbox/sample/` | Shadow mode: redaction, the daily run, the ledger and the heartbeat, a client file and a sample day |
+| `tests/test_shadow.py` | How shadow mode redacts, judges a draft and stops |

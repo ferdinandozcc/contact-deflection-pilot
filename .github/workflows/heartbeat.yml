@@ -1,0 +1,42 @@
+# Weekdays: had today's shadow run happened by the time the support day starts? If not, one issue and a restart.
+# Scheduled only once a client is configured (SHADOW_CLIENT). A drill tests the alarm by hand on any day.
+name: Heartbeat
+on:
+  schedule:
+    - cron: "13 8 * * 1-5"       # 09:13 in Madrid in winter
+  workflow_dispatch:
+    inputs:
+      drill:
+        description: "Drill: ignore the weekend and the deadline, to test the alarm end to end"
+        type: boolean
+        default: false
+  repository_dispatch:
+    types: [heartbeat]
+
+permissions:
+  contents: read
+  issues: write
+  actions: write
+
+jobs:
+  check:
+    if: github.event_name != 'schedule' || vars.SHADOW_CLIENT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CLIENT: ${{ vars.SHADOW_CLIENT || 'example' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Read the ledger
+        run: |
+          mkdir -p ledger
+          git fetch -q origin ops-ledger && git show FETCH_HEAD:runs.jsonl > ledger/runs.jsonl || echo "no ledger yet"
+      - name: Check today's shadow run
+        run: python -m shadow.heartbeat --file ledger/runs.jsonl --client "$CLIENT" ${{ inputs.drill && '--drill' || '' }} | tee heartbeat.log
+      - name: Summary
+        if: always()
+        run: |
+          { echo "## Heartbeat"; echo; echo '```'; cat heartbeat.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

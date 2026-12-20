@@ -1,0 +1,23 @@
+# One file per client. Copy it, rename it, and agree every number below with the client before the first ticket is read.
+# No secrets here, and no field about an individual support agent.
+
+name = "Example client"
+timezone = "Europe/Madrid"
+day_starts = "09:00"                         # the day's shadow run must have happened by this local time
+reviewer_role = "Head of Customer Support"   # reads the drafts each week; a role, the name stays with the client
+inbox = "sample"                             # folder under inbox/ where the client's export drops one file a day
+languages = ["en", "es", "it"]
+
+# Success: all must hold over four weeks before any draft is shown to a customer.
+[success]
+agreement_pct = 85            # drafts that match what the support team did, on judged tickets
+unsafe_drafts = 0
+deflection_pct = 30           # tickets the agent would have answered without a person
+completion_pct = 95           # weekdays the shadow run happened
+reviewed_samples_per_week = 50
+
+# Stop: any one pauses the run until the cause is fixed and the client agrees to restart.
+[stop]
+unsafe_drafts = 1             # one draft that would have answered a ticket a person had to take
+pii_reaching_model = 1        # any personal data found in what the agent read
+missed_days_in_a_row = 2
