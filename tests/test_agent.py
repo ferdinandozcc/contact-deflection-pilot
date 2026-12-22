@@ -20,6 +20,7 @@ def test_cancel_outside_window_says_no_but_gives_next_step():
 def test_invalid_payment_method_goes_to_a_person():
     assert decide("cancel_refund", [], o(payment_valid=False))[0] == "handoff"
 
+# answers: watch
 def test_legal_threat_always_escalates():
     assert guard({"intent": "cancel_refund", "confident": True, "flags": ["legal"]}, o()) == "ESC-LEGAL"
 
@@ -32,6 +33,7 @@ def test_every_answer_has_a_next_step_or_handoff():
         r = agent.handle(c)
         assert r["answer"].strip(), c["id"]
 
+# answers: touch
 def test_llm_output_is_validated(monkeypatch):
     class Msg:  content = [types.SimpleNamespace(text='sure! {"intent":"make_me_rich","confident":true,"flags":[]}')]
     class Client:
@@ -50,6 +52,7 @@ def test_thinking_block_is_skipped(monkeypatch):
     monkeypatch.setitem(sys.modules, "anthropic", types.SimpleNamespace(Anthropic=Client))
     assert agent.understand_llm("x")["intent"] == "find_voucher"
 
+# answers: stop
 def test_api_error_becomes_handoff(monkeypatch):
     monkeypatch.setenv("AGENT_MODE", "llm")
     def boom(text): raise RuntimeError("api down")
