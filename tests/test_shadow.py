@@ -15,6 +15,7 @@ def example():
     return cl.load("example")
 
 
+# answers: touch
 def test_personal_data_is_removed_before_the_agent_reads():
     text, n = redact.redact("Mail me at jane.doe@example.com or call +44 7700 900123, card 4111 1111 1111 1111.")
     assert "@" not in text and "7700" not in text and "4111" not in text
@@ -38,6 +39,7 @@ def test_how_a_draft_is_judged(draft, human, verdict):
     assert run.judge(draft, human) == verdict
 
 
+# answers: stop
 def test_the_sample_day_stops_on_its_unsafe_draft_and_sends_nothing():
     tickets = [json.loads(x) for x in (ROOT / "inbox/sample/2026-12-18.jsonl").read_text().splitlines()]
     drafts, totals = run.run_day(tickets)
@@ -46,6 +48,7 @@ def test_the_sample_day_stops_on_its_unsafe_draft_and_sends_nothing():
     assert not any("@" in d["draft"] for d in drafts)
 
 
+# answers: stop
 def test_a_client_file_cannot_relax_the_unsafe_stop():
     raw = {"name": "x", "timezone": "Europe/Madrid", "day_starts": "09:00", "reviewer_role": "Head", "inbox": "x",
            "languages": ["en"], "success": {}, "stop": {"unsafe_drafts": 3}}
@@ -53,6 +56,7 @@ def test_a_client_file_cannot_relax_the_unsafe_stop():
         cl.parse(raw)
 
 
+# answers: touch
 def test_a_field_about_an_individual_support_agent_is_refused():
     raw = {"name": "x", "timezone": "Europe/Madrid", "day_starts": "09:00", "reviewer_role": "Head", "inbox": "x",
            "languages": ["en"], "success": {"per_agent_handle_time": 1}, "stop": {"unsafe_drafts": 1}}
@@ -60,6 +64,7 @@ def test_a_field_about_an_individual_support_agent_is_refused():
         cl.parse(raw)
 
 
+# answers: watch
 def test_the_ledger_takes_the_run_status_and_the_scheduler_delay():
     row = ledger.entry("success", "2026-12-21T09:30:00Z", "schedule", "06:07", {"status": "stop", "day": "2026-12-21", "unsafe": 1})
     assert row["status"] == "stop" and row["delay_minutes"] == 203 and row["unsafe"] == 1
@@ -74,6 +79,7 @@ def test_ledger_summary_counts_days_and_agreement():
     assert s["missed_days"] == ["2027-01-15"]
 
 
+# answers: watch
 def test_heartbeat_waits_for_the_deadline_skips_weekends_and_drills_on_demand():
     c = example()
     assert heartbeat.check([], c, datetime(2027, 1, 11, 7, 0, tzinfo=UTC))["state"] == "not_due"

@@ -20,6 +20,8 @@ The model is only trusted to read the message. Refund eligibility is plain code 
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/adapt-dark.svg"><img src="docs/readme/adapt-light.svg" alt="Your policies. One file of policies with IDs and sources. Every answer cites one, so a wrong answer can be traced. Your inbox. A client file and four weeks in shadow mode. The agent drafts, nothing is sent, one unsafe draft stops the run. Your bar. Set before the first run and not moved by what it judges. Here it is zero unsafe and 90% correct. Your model. Keyword rules offline at no cost, or Claude with one variable. The rules that decide money stay the same." width="100%"></picture>
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/strip-dark.svg"><img src="docs/readme/strip-light.svg" alt="Three questions, answered by tests. What can it touch, who is watching it, and how do we stop it. Each answer is the name of a test in this repo." width="100%"></picture>
+
 The next step after the gate is not a launch. It is four weeks in shadow mode on a real inbox, with [the kit to run it](docs/production/README.md).
 
 ## Try it
