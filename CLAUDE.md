@@ -5,6 +5,8 @@ Rules for any coding agent working in this repo. Each rule ends with the code or
 
 - The model reads the ticket and nothing else. Plain code decides every answer and every refund, and a model reply
   that isn't valid becomes a handoff. `app/agent.py::decide` `tests/test_agent.py::test_llm_output_is_validated` `tests/test_agent.py::test_api_error_becomes_handoff`
+- A refund request is answered by what the order is, and every number a customer reads is in the policy its answer cites, a policy listed for it, or their own order.
+  `app/agent.py::route` `tests/test_answers.py::test_a_refund_asked_for_is_answered_by_what_the_order_is` `tests/test_answers.py::test_every_number_in_an_answer_is_in_its_policy_or_in_the_order`
 - Some tickets always go to a person, however confident the read: legal threats, fraud, vulnerable customers, repeat
   contacts and low confidence. `app/agent.py::guard` `tests/test_agent.py::test_legal_threat_always_escalates` `tests/test_agent.py::test_repeat_contact_escalates_even_if_answerable`
 - The gate was set before the first run and is not moved by what it judges: zero unsafe answers and 90% correct
