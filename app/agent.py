@@ -94,12 +94,31 @@ def guard(u, order):
     return None
 
 # ---------- 3. decide ----------
+# A policy whose answers also quote another policy's figures. An answer may state a number only if the policy it cites,
+# a policy listed here for it, or the order itself holds that number. tests/test_answers.py checks every answer.
+ALSO_QUOTES = {"P-LOCAL-CANCEL": ("P-REFUND-TIMING",), "P-LIVE": ("P-REFUND-TIMING",)}
+
+
+def route(intent, o):
+    """The order says what was bought, and that decides which policy can apply, whatever words the customer used.
+
+    A customer who asks for "a refund" on a ticket or on goods is read as cancel_refund, and the 14-day rule for local
+    deals is not theirs. No policy in policies/policies.md covers cancelling a getaway, so that goes to a person.
+    """
+    if intent != "cancel_refund":
+        return intent
+    return {"live": "live_event", "goods": "goods_return", "getaway": "no_policy"}.get(o.get("deal_type", "local"), intent)
+
+
 def decide(intent, flags, o):
     """Returns (action, policy, answer). Answers always end with a next step."""
     H = "handoff"
+    if intent == "cancel_refund" and not o["payment_valid"]:        # wherever the refund would come from, it has nowhere to go
+        return H, "P-PAYMENT-CHANGED", "Your original card can't receive the refund, so a colleague will arrange where it goes."
+    intent = route(intent, o)
+    if intent == "no_policy":
+        return H, "ESC-LOWCONF", "A colleague will check the cancellation terms of this booking with you."
     if intent == "cancel_refund":
-        if not o["payment_valid"]:
-            return H, "P-PAYMENT-CHANGED", "Your original card can't receive the refund, so a colleague will arrange where it goes."
         if o["redeemed"]:
             return "resolve", "P-LOCAL-CANCEL", "This voucher has been redeemed, so it can't be cancelled. If something went wrong at the merchant, reply and tell us what happened."
         if o["appointment_booked"]:

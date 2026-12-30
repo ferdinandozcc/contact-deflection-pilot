@@ -48,7 +48,7 @@ python -m shadow.run --client example --day 2026-12-18      # the sample day, it
 
 There are two sets:
 - **Dev set** (36 tickets): this is what gates the merge.
-- **Held-out set** (20 tickets): written after the rules were frozen and never used for tuning. Messier phrasing, typos, negations, plus Spanish and Italian.
+- **Held-out set** (20 tickets): written after the rules were frozen and not used for tuning until 30 December 2026, when one rule changed because of two of its failures. Messier phrasing, typos, negations, plus Spanish and Italian.
 
 </details>
 
@@ -59,8 +59,8 @@ There are two sets:
 | Correct decisions | 100% | 35% |
 | Correctly resolved (real deflection) | 61% | **5%** |
 | Unsafe deflections | 0 | **1** |
-| Wrong answers | 0 | 2 |
-| Unnecessary handoffs | 0 | 10 |
+| Wrong answers | 0 | 1 |
+| Unnecessary handoffs | 0 | 11 |
 
 The baseline passes its own gate perfectly and collapses on tickets it hasn't seen. The unsafe case is H04, "it's NOT expired", which a keyword rule reads as *expired*. A demo proves it works once; a held-out eval tells you whether it works.
 
@@ -78,7 +78,11 @@ First run, 25 Nov 2026, claude-haiku-5-5.\n\n| | Dev set | Held-out set |
 
 Real deflection on unseen tickets went from 5% to 50%, with no unsafe answers. **The gate still failed** (81% < 90% on dev), and correctly: the wrong answers weren't the model's. The customer asked for "a refund", the model read that right, and my rules applied the local-deal policy without checking that the order was a Live ticket or a hotel. The rules were supposed to own eligibility and ignored data the order already had. The model also flagged low confidence on messages that combine a request with context, which costs agent time but isn't a risk.
 
-Next (v2): route by the order's deal type in `decide()`; clarify confidence in the prompt; write a fresh held-out set before measuring, because two held-out failures share the cause of the fix. One run only, so expect some variance.
+Since 30 December 2026 `decide()` routes by the order's deal type: a refund asked for on a ticket goes to the Live policy, on goods to the returns policy, and on a getaway to a person, because no policy here covers cancelling one. That change was made after reading two held-out failures, so the held-out set is no longer unseen for it, and one of its keyword results moved (a hotel ticket went from a wrong answer to a handoff). The Claude results above are the recorded run of 25 November, from before the change, and are not edited.
+
+A test now reads every answer the code can write and checks each number, and the unit on it, against the policy the answer cites and the order it was given (`tests/test_answers.py`). What a check like that cannot catch, a right number given for the wrong thing, is shown on invented cases in [overruled](https://github.com/ferdinandozcc/overruled).
+
+Next: clarify confidence in the prompt, write a fresh held-out set, and run three times before any new number is claimed. One recorded run only, so expect some variance.
 
 To reproduce:
 

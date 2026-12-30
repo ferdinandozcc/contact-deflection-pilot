@@ -14,7 +14,7 @@ A support agent that answers what it can and hands the rest to a person, with an
 |---|---|---|
 | Correctly resolved | 61% | **5%** |
 | Unsafe deflections | 0 | **1** |
-| Wrong answers (will come back) | 0 | 2 |
+| Wrong answers (will come back) | 0 | 1 |
 
 The baseline is perfect on the cases it was built with and fails on new wording. The unsafe case read "it's NOT expired" as *expired*. Three lessons:
 1. **Gate on held-out, real tickets**, refreshed every month. A dev set you tuned against is a demo.
